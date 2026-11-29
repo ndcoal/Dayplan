@@ -2,23 +2,14 @@
 
 **Your everyday tools. Your daily knowledge. One platform.**
 
-DayWise is a fast, privacy-conscious everyday utility and personal-planning platform. The first release focuses on useful tools that work without an account: calculations, date and text utilities, tasks, notes, and a focus timer.
+DayWise is a mobile-first, local-first everyday utility platform. This repository contains the first MVP foundation.
 
-## Product direction
+## Stack
 
-- Worldwide audience; mobile-first responsive web app and installable PWA.
-- Local-first data storage. No registration is required for core use.
-- Optional cloud sync and Android packaging are planned as later stages.
-- Free development stack; hosting and advertising are subject to provider quotas and approval.
-- Ads must be clearly labelled and must never interrupt or obscure a tool's result.
-
-## MVP stack
-
-- Next.js App Router, React, TypeScript
-- Tailwind CSS v4
-- Dexie + IndexedDB for local persistence
+- Next.js 15 App Router, React 19 and TypeScript
+- Tailwind CSS 4
+- Dexie + IndexedDB for local task persistence
 - Lucide icons
-- Vitest for unit tests
 
 ## Run locally
 
@@ -31,40 +22,37 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Build
+## Included MVP tools
 
-```bash
-npm run lint
-npm run test
-npm run build
-```
-
-## Current MVP modules
-
-- Standard calculator
-- Percentage calculator
+- Two-number addition calculator
+- Percentage-of-value calculator
 - Age calculator
 - Date difference calculator
-- Unit converter
-- Word and character counter
-- Tasks and notes saved in the browser
-- Focus timer
-- Light, dark, and system theme
-- Responsive dashboard and tool directory
+- Length, mass and temperature converter
+- Word and character counter with reading-time estimate
+- 25-minute focus timer
+- Local task list at `/tools/tasks`
+- Light and dark theme
+- Searchable tool directory and responsive dashboard
 
 ## Privacy
 
-MVP tasks and notes are stored in the current browser using IndexedDB. Clearing browser data may remove local records. Do not store highly sensitive information in this early version. Cloud accounts, analytics, notifications, and advertising are not enabled by default.
+The task list uses IndexedDB in the current browser. Clearing browser/site data may erase those records. Calculations and text counting run locally. No account, cloud sync, analytics or advertising is configured in this MVP. Avoid storing highly sensitive information.
 
 ## Roadmap
 
-1. MVP foundation and local-first tools
-2. PWA installation, offline caching, accessibility and QA
-3. Optional account and cross-device sync
-4. Capacitor Android packaging
-5. Daily learning, habits, finance and information modules
-6. Advertising integration after policy review and approval
+1. Complete and QA core tools, accessibility and responsive states
+2. Add notes, richer planner, favourites and recently used tools
+3. Add installable/offline PWA caching
+4. Add optional account and cloud sync
+5. Package Android with Capacitor
+6. Consider advertising after consent, policy review and provider approval
 
-## Project status
+## Build checks
 
-Early MVP implementation. Features and build status should be verified against the latest commit before production use.
+```bash
+npm run lint
+npm run build
+```
+
+This is an early-stage MVP foundation, not yet a production-ready or revenue-generating release. Validate calculations, accessibility, browser compatibility, security, privacy notices and deployment configuration before public launch. Hosting and advertising availability depend on provider quotas, approval and applicable policies.
