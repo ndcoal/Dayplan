@@ -1,30 +1,35 @@
-"use client";
-import Link from "next/link";
-import { useMemo,useState,useEffect } from "react";
-import { ArrowLeft,Copy,RotateCcw,Play,Pause } from "lucide-react";
-import { tools } from "@/lib/tools";
-import { db } from "@/lib/db";
-export default function ToolPage({params}:{params:Promise<{slug:string}>}){
- const [slug,setSlug]=useState(""); useEffect(()=>{params.then(p=>setSlug(p.slug))},[params]);
- const tool=tools.find(t=>t.slug===slug);
- const [a,setA]=useState(""),[b,setB]=useState(""),[text,setText]=useState(""),[unit,setUnit]=useState("km-mi"),[seconds,setSeconds]=useState(1500),[running,setRunning]=useState(false),[tasks,setTasks]=useState<{id?:number;title:string;done:boolean}[]>([]),[newTask,setNewTask]=useState("");
- useEffect(()=>{if(!db)return;db.tasks.toArray().then(setTasks)},[]);
- useEffect(()=>{if(!running)return;const id=setInterval(()=>setSeconds(s=>Math.max(0,s-1)),1000);return()=>clearInterval(id)},[running]);
- const result=useMemo(()=>{const x=Number(a),y=Number(b);if(slug==="calculator")return a&&b?String(x+y):"Enter two numbers";if(slug==="percentage")return a&&b?String(x*y/100):"Enter a value and percentage";if(slug==="date-difference"){if(!a||!b)return "Choose two dates";return Math.abs(Math.round((new Date(b).getTime()-new Date(a).getTime())/86400000)).toLocaleString()+" days"}if(slug==="age"){if(!a)return "Choose your birth date";const d=new Date(a),now=new Date();let age=now.getFullYear()-d.getFullYear();if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))age--;return age>=0?age+" years":"Date is in the future"}if(slug==="unit-converter"){if(!a)return "Enter a value";const v=x;const vals:Record<string,string>={"km-mi":(v*.621371).toFixed(4)+" miles","mi-km":(v*1.60934).toFixed(4)+" km","kg-lb":(v*2.20462).toFixed(4)+" lb","lb-kg":(v/2.20462).toFixed(4)+" kg","c-f":(v*9/5+32).toFixed(2)+" °F","f-c":((v-32)*5/9).toFixed(2)+" °C"};return vals[unit]}return ""},[a,b,slug,unit]);
- if(!tool)return <main className="shell"><Link href="/" className="btn"><ArrowLeft size={16}/> Home</Link><p className="mt-8">Tool not found.</p></main>;
- async function addTask(){if(!newTask.trim()||!db)return;await db.tasks.add({title:newTask.trim(),done:false,createdAt:new Date().toISOString()});setNewTask("");setTasks(await db.tasks.toArray())}
- async function toggleTask(id:number|undefined){if(id===undefined||!db)return;const t=await db.tasks.get(id);if(t)await db.tasks.update(id,{done:!t.done});setTasks(await db.tasks.toArray())}
- const isDate=slug==="age"||slug==="date-difference";
- return <main className="shell max-w-3xl"><Link href="/" className="inline-flex items-center gap-2 muted text-sm mb-8 hover:opacity-70"><ArrowLeft size={16}/> All tools</Link>
-  <div className="mb-7"><p className="text-sm font-semibold" style={{color:"var(--accent)"}}>{tool.category}</p><h1 className="text-3xl sm:text-4xl font-bold mt-2">{tool.title}</h1><p className="muted mt-2">{tool.description}</p></div>
-  <section className="panel p-5 sm:p-7 space-y-5">
-   {slug==="calculator"||slug==="percentage"? <><div className="grid sm:grid-cols-2 gap-4"><label className="text-sm font-semibold"> {slug==="percentage"?"Value":"First number"}<input className="field mt-2" type="number" value={a} onChange={e=>setA(e.target.value)} placeholder="Enter a number"/></label><label className="text-sm font-semibold">{slug==="percentage"?"Percentage (%)":"Second number"}<input className="field mt-2" type="number" value={b} onChange={e=>setB(e.target.value)} placeholder="Enter a number"/></label></div><div className="rounded-2xl p-5" style={{background:"var(--bg)"}}><p className="text-sm muted">{slug==="percentage"?"Percentage result":"Sum"}</p><p className="text-3xl font-bold mt-1">{result}</p></div><p className="text-xs muted">{slug==="calculator"?"This basic calculator adds two numbers.":"Calculates what percentage B is of A (A × B ÷ 100)."}</p></>:null}
-   {isDate?<div className="grid sm:grid-cols-2 gap-4">{(slug==="age"?["Birth date"]:["Start date","End date"]).map((label,i)=><label key={label} className="text-sm font-semibold">{label}<input className="field mt-2" type="date" value={i===0?a:b} onChange={e=>i===0?setA(e.target.value):setB(e.target.value)}/></label>)}<div className="sm:col-span-2 rounded-2xl p-5" style={{background:"var(--bg)"}}><p className="text-sm muted">Result</p><p className="text-3xl font-bold mt-1">{result}</p></div></div>:null}
-   {slug==="unit-converter"?<><div className="grid sm:grid-cols-2 gap-4"><label className="text-sm font-semibold">Value<input className="field mt-2" type="number" value={a} onChange={e=>setA(e.target.value)} placeholder="Enter value"/></label><label className="text-sm font-semibold">Conversion<select className="field mt-2" value={unit} onChange={e=>setUnit(e.target.value)}><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">Celsius → Fahrenheit</option><option value="f-c">Fahrenheit → Celsius</option></select></label></div><div className="rounded-2xl p-5" style={{background:"var(--bg)"}}><p className="text-sm muted">Converted value</p><p className="text-3xl font-bold mt-1">{result}</p></div></>:null}
-   {slug==="word-counter"?<><label className="text-sm font-semibold">Paste or type your text<textarea className="field mt-2 min-h-48" value={text} onChange={e=>setText(e.target.value)} placeholder="Start typing…"/></label><div className="grid grid-cols-3 gap-3">{[["Words",text.trim()?text.trim().split(/\s+/).length:0],["Characters",text.length],["Reading time",Math.max(1,Math.ceil((text.trim()?text.trim().split(/\s+/).length:0)/200))+" min"]].map(([l,v])=><div className="rounded-xl p-4" style={{background:"var(--bg)"}} key={String(l)}><p className="text-xs muted">{l}</p><p className="text-xl font-bold mt-1">{v}</p></div>)}</div><button className="btn" onClick={()=>navigator.clipboard?.writeText(text)}><Copy size={16}/> Copy text</button></>:null}
-   {slug==="focus-timer"?<div className="text-center py-5"><p className="text-sm font-semibold muted">FOCUS SESSION</p><p className="text-6xl sm:text-7xl font-bold tracking-tight my-7 tabular-nums">{String(Math.floor(seconds/60)).padStart(2,"0")}:{String(seconds%60).padStart(2,"0")}</p><div className="flex justify-center gap-3"><button className="btn btn-primary" onClick={()=>setRunning(!running)}>{running?<Pause size={17}/>:<Play size={17}/>} {running?"Pause":"Start"}</button><button className="btn" onClick={()=>{setRunning(false);setSeconds(1500)}}><RotateCcw size={16}/> Reset</button></div><p className="muted text-sm mt-5">A 25-minute focus session. Take a short break when you finish.</p></div>:null}
-   {slug==="tasks"?<><form onSubmit={e=>{e.preventDefault();void addTask()}} className="flex gap-2"><input className="field" value={newTask} onChange={e=>setNewTask(e.target.value)} placeholder="Add a task…"/><button className="btn btn-primary">Add</button></form><div className="space-y-2">{tasks.map(t=><button key={t.id} onClick={()=>void toggleTask(t.id)} className="w-full text-left p-3 rounded-xl flex gap-3" style={{background:"var(--bg)"}}><span>{t.done?"☑":"□"}</span><span className={t.done?"line-through muted":""}>{t.title}</span></button>)}</div></>:null}
-  </section>
-  <p className="text-xs muted mt-5">Your calculations happen in this browser. DayWise does not require an account.</p>
- </main>
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTool, tools } from "@/lib/tools";
+import { ToolPageContent } from "./ToolPageContent";
+
+export function generateStaticParams() {
+  return tools.map((tool) => ({ slug: tool.slug }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = getTool(slug);
+  if (!tool) return {};
+
+  return {
+    title: tool.title,
+    description: tool.description,
+    alternates: { canonical: `/tools/${tool.slug}` },
+    openGraph: {
+      title: `${tool.title} · DayWise`,
+      description: tool.description,
+      url: `/tools/${tool.slug}`,
+    },
+  };
+}
+
+export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const tool = getTool(slug);
+  if (!tool) notFound();
+
+  return <ToolPageContent slug={tool.slug} />;
 }

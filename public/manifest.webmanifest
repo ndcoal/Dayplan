@@ -1,1 +1,24 @@
-{"name":"DayWise","short_name":"DayWise","description":"Everyday tools and daily planning in one place.","start_url":"/","display":"standalone","background_color":"#f5f8f7","theme_color":"#164e49","icons":[]}
+{
+  "name": "DayWise — Everyday tools, all in one place",
+  "short_name": "DayWise",
+  "description": "Everyday tools and daily planning in one place. Free, private, no account required.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f8f7",
+  "theme_color": "#164e49",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
